@@ -736,7 +736,7 @@ void ggml_cuda_op_mul_mat_vec_f(
     const int64_t ne0  =  dst->ne[0];
     const int64_t row_diff = row_high - row_low;
 
-    const int id = ggml_cuda_get_device();
+    const int id = ctx.op_mul_mat_device; // virtual device this op runs on
     const int cc = ggml_cuda_info().devices[id].cc;
     const enum ggml_prec prec = fast_fp16_available(cc) ? ggml_prec(dst->op_params[0]) : GGML_PREC_F32;
 
