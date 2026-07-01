@@ -1469,15 +1469,11 @@ struct ggml_backend_cuda_context {
     ~ggml_backend_cuda_context();
 
     cudaStream_t stream(int device, int stream) {
-        // Index streams by physical GPU so co-resident virtual devices share streams; otherwise the
-        // split-op event sync in ggml_cuda_op_mul_mat (which assumes one stream set per physical GPU)
-        // would race. A single GPU can't run the split halves in parallel anyway.
-        const int physical = ggml_cuda_get_physical_device(device);
-        if (streams[physical][stream] == nullptr) {
+        if (streams[device][stream] == nullptr) {
             ggml_cuda_set_device(device);
-            CUDA_CHECK(cudaStreamCreateWithFlags(&streams[physical][stream], cudaStreamNonBlocking));
+            CUDA_CHECK(cudaStreamCreateWithFlags(&streams[device][stream], cudaStreamNonBlocking));
         }
-        return streams[physical][stream];
+        return streams[device][stream];
     }
 
     cudaStream_t stream() { return stream(device, curr_stream_no); }

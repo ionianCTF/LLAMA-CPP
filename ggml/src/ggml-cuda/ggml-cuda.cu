@@ -2184,6 +2184,8 @@ static void ggml_cuda_op_mul_mat(
             }
         }
     }
+
+    ctx.op_mul_mat_device = -1;
 }
 
 static __global__ void k_compute_batched_ptrs(
