@@ -149,6 +149,11 @@ static ggml_sycl_device_info ggml_sycl_init() {
         info.max_work_group_sizes[i] = prop.get_max_work_group_size();
         info.devices[i].max_wg_per_cu = info.max_work_group_sizes[i] / prop.get_max_compute_units();
         info.devices[i].hw_info = get_device_hw_info(&device);
+        // Xe2 (Battlemage, Lunar Lake) runs the flash-attention vec kernel best with a 256-thread work group.
+        info.devices[i].fattn_vec_nthreads =
+            (info.devices[i].hw_info.arch == gpu_arch::intel_gpu_bmg_g21 ||
+             info.devices[i].hw_info.arch == gpu_arch::intel_gpu_bmg_g31 ||
+             info.devices[i].hw_info.arch == gpu_arch::intel_gpu_lnl_m) ? 256 : 128;
 
         // Only check GPU devices; CPU devices use OpenCL and would otherwise
         // disable Level Zero for the GPUs on systems without ONEAPI_DEVICE_SELECTOR set.
