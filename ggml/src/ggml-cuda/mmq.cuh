@@ -4004,7 +4004,10 @@ static void launch_mul_mat_q(ggml_backend_cuda_context & ctx, const mmq_args & a
 
     const bool fixup_needed = ntiles_dst % block_nums_stream_k.x != 0;
 
-    ggml_cuda_pool & pool = ctx.pool(id);
+    // Key the fixup pool by virtual (not physical) device: co-resident -sm row slices run on separate
+    // streams, so a physical key would alias one pooled buffer across them and race.
+    const int pool_id = ctx.op_mul_mat_device >= 0 ? ctx.op_mul_mat_device : ctx.device;
+    ggml_cuda_pool & pool = ctx.pool(pool_id);
     ggml_cuda_pool_alloc<float> tmp_fixup(pool);
     if (fixup_needed) {
         tmp_fixup.alloc(block_nums_stream_k.x * mmq_x*mmq_y);

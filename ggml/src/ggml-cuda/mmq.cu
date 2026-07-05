@@ -239,7 +239,7 @@ void ggml_cuda_op_mul_mat_q(
     const int64_t row_diff = row_high - row_low;
     const int64_t stride01 = ne00 / ggml_blck_size(src0->type);
 
-    const int id = ggml_cuda_get_device();
+    const int id = ctx.op_mul_mat_device; // virtual device this op runs on
     const int cc = ggml_cuda_info().devices[id].cc;
 
     // the main device has a larger memory buffer to hold the results from all GPUs
