@@ -91,6 +91,16 @@ int llama_server(int argc, char ** argv) {
         return 1;
     }
 
+    // eagerly create prompts log directory if configured
+    if (!params.path_prompts_log_dir.empty()) {
+        std::error_code ec;
+        std::filesystem::create_directories(params.path_prompts_log_dir, ec);
+        if (ec) {
+            SRV_WRN("failed to create prompts-log-dir '%s': %s\n",
+                    params.path_prompts_log_dir.c_str(), ec.message().c_str());
+        }
+    }
+
     llama_backend_init();
     llama_numa_init(params.numa);
 
